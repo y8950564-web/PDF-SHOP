@@ -1,0 +1,724 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="PDF SHOP - حول صورك إلى PDF بسهولة ومجاناً">
+<title>PDF SHOP</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+
+html,body{
+ margin:0;
+ padding:0;
+ width:100%;
+ min-height:100%;
+ overflow-x:hidden;
+ background:#fff;
+ color:#172033;
+ font-family:Arial,Tahoma,sans-serif;
+}
+
+header{
+ width:100%;
+ padding:12px 14px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ background:#fff;
+ border-bottom:2px solid #bd2946;
+}
+
+.brand{
+ display:flex;
+ align-items:center;
+ gap:9px;
+}
+
+.logo{width:42px;height:42px}
+
+.brand h2{margin:0;font-size:21px}
+.brand h2 span{color:#ed4058}
+
+.tag{
+ background:#fff0f3;
+ color:#a51f37;
+ padding:7px 10px;
+ border-radius:20px;
+ font-size:10px;
+}
+
+main{
+ width:100%;
+ padding:18px 10px 30px;
+ margin:0;
+}
+
+.hero{
+ text-align:center;
+ padding:10px 5px 20px;
+}
+
+.hero h1{font-size:26px;margin:0 0 10px}
+.hero h1 span{color:#ed4058}
+
+.hero p{
+ font-size:12px;
+ color:#64748b;
+ line-height:1.8;
+}
+
+.card{
+ width:100%;
+ background:#fff;
+ border:1px solid #e2e8f0;
+ border-radius:15px;
+ padding:14px;
+}
+
+.section-title{font-size:17px;margin:0 0 15px}
+.section-title span{color:#ed4058}
+
+.upload{
+ background:#f8fafc;
+ border:2px dashed #bd2946;
+ border-radius:13px;
+ padding:22px 12px;
+ text-align:center;
+}
+
+.camera{font-size:40px}
+.upload h3{font-size:15px;margin:8px 0}
+
+.upload p{
+ font-size:11px;
+ color:#64748b;
+}
+
+#fileInput{
+ width:100%;
+ margin-top:14px;
+ color:#334155;
+ font-size:12px;
+}
+
+#fileInput::file-selector-button{
+ background:#bd2946;
+ color:white;
+ border:0;
+ border-radius:8px;
+ padding:11px;
+ font-weight:bold;
+}
+
+.head{
+ display:flex;
+ justify-content:space-between;
+ margin:20px 0 12px;
+ font-size:13px;
+ font-weight:bold;
+}
+
+.count{color:#bd2946}
+
+.images{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+}
+
+.empty{
+ grid-column:1/-1;
+ background:#f1f5f9;
+ padding:22px 8px;
+ text-align:center;
+ color:#64748b;
+ border-radius:10px;
+ font-size:12px;
+}
+
+.photo{
+ min-width:0;
+ overflow:hidden;
+ background:#fff;
+ border:1px solid #dbe3ee;
+ border-radius:10px;
+}
+
+.photo img{
+ width:100%;
+ height:120px;
+ object-fit:cover;
+ display:block;
+}
+
+.photo-info{padding:8px}
+
+.photo-name{
+ font-size:10px;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ color:#172033;
+}
+
+.actions{
+ display:flex;
+ gap:4px;
+ margin-top:8px;
+}
+
+.actions button{
+ flex:1;
+ min-width:0;
+ padding:8px 2px;
+ border:0;
+ border-radius:6px;
+ background:#e2e8f0;
+ color:#172033;
+}
+
+.actions .del{
+ background:#bd2946;
+ color:white;
+}
+
+.settings{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+ margin-top:22px;
+}
+
+.field{min-width:0}
+
+.field label{
+ display:block;
+ font-size:11px;
+ font-weight:bold;
+ margin-bottom:7px;
+ color:#263449;
+}
+
+.field select,.field input{
+ width:100%;
+ min-width:0;
+ padding:12px 8px;
+ background:#fff;
+ color:#172033;
+ border:1px solid #cbd5e1;
+ border-radius:8px;
+ font-size:12px;
+}
+
+.check{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ margin-top:17px;
+ font-size:12px;
+ color:#263449;
+}
+
+.check input{
+ width:17px;
+ height:17px;
+ accent-color:#d32b48;
+}
+
+.convert{
+ width:100%;
+ padding:16px 8px;
+ margin-top:22px;
+ border:0;
+ border-radius:10px;
+ background:linear-gradient(110deg,#8e1831,#d32b48);
+ color:white;
+ font-size:15px;
+ font-weight:900;
+}
+
+.convert:disabled{opacity:.45}
+
+#status{
+ text-align:center;
+ color:#a51f37;
+ font-size:12px;
+ margin-top:13px;
+ line-height:1.8;
+}
+
+#result{
+ display:none;
+ text-align:center;
+ background:#ecfdf5;
+ border:1px solid #86d7b2;
+ border-radius:12px;
+ padding:15px;
+ margin-top:15px;
+ color:#14532d;
+}
+
+#result strong{color:#15803d}
+
+.result-btn{
+ border:0;
+ padding:12px 16px;
+ margin:10px 3px 0;
+ border-radius:8px;
+ color:white;
+ background:#a51f37;
+ font-weight:bold;
+}
+
+.privacy{
+ margin-top:17px;
+ background:#f1f5f9;
+ border-radius:9px;
+ padding:12px;
+ color:#475569;
+ font-size:10px;
+ text-align:center;
+ line-height:1.8;
+}
+
+footer{
+ width:100%;
+ padding:20px 10px;
+ border-top:1px solid #e2e8f0;
+ text-align:center;
+ color:#64748b;
+ font-size:11px;
+ background:#fff;
+}
+
+.ticker{
+ width:100%;
+ height:65px;
+ margin-top:13px;
+ overflow:hidden;
+ display:flex;
+ align-items:center;
+ justify-content:flex-start;
+ background:#fff7f8;
+ border:1px solid #bd2946;
+ border-radius:10px;
+ direction:ltr;
+}
+
+.ticker-text{
+ flex-shrink:0;
+ white-space:nowrap;
+ color:#bd2946;
+ font-size:clamp(24px,7vw,38px);
+ font-weight:900;
+ padding:0 20px;
+ animation:moveName 6s linear infinite;
+}
+
+@keyframes moveName{
+ from{transform:translateX(100vw)}
+ to{transform:translateX(-100%)}
+}
+
+@media(max-width:380px){
+ main{padding:14px 8px 25px}
+ .card{padding:10px}
+ .hero h1{font-size:23px}
+ .brand h2{font-size:18px}
+ .settings{grid-template-columns:1fr}
+ .photo img{height:105px}
+ .ticker{height:60px}
+ .ticker-text{font-size:26px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="brand">
+  <svg class="logo" viewBox="0 0 100 100">
+   <rect width="100" height="100" rx="23" fill="#bd2946"/>
+   <path d="M25 12h34l18 19v57H25z" fill="white"/>
+   <path d="M59 12v19h18" fill="#dce5f0"/>
+   <path d="M35 47h34M35 58h34M35 69h23"
+   stroke="#a51f37" stroke-width="5" stroke-linecap="round"/>
+   <circle cx="75" cy="76" r="17" fill="#07152b"/>
+   <path d="m67 76 6 6 11-14" stroke="white"
+   stroke-width="4" fill="none" stroke-linecap="round"/>
+  </svg>
+
+  <h2>PDF <span>SHOP</span></h2>
+ </div>
+
+ <div class="tag">FREE PDF TOOLS</div>
+</header>
+
+<main>
+
+ <div class="hero">
+  <h1>حوّل صورك إلى <span>PDF</span></h1>
+  <p>أداة سهلة وسريعة لتحويل صورك إلى ملفات PDF من هاتفك</p>
+ </div>
+
+ <section class="card">
+
+  <h3 class="section-title"><span>01</span> اختر الصور</h3>
+
+  <div class="upload">
+   <div class="camera">📸</div>
+   <h3>اختر الصور من معرض هاتفك</h3>
+   <p>يمكنك تحديد أكثر من صورة</p>
+   <input id="fileInput" type="file" accept="image/*" multiple>
+  </div>
+
+  <div class="head">
+   <span>الصور المختارة</span>
+   <span class="count" id="count">0 صورة</span>
+  </div>
+
+  <div class="images" id="images">
+   <div class="empty">صورك هتظهر هنا بعد الاختيار</div>
+  </div>
+
+  <div class="settings">
+
+   <div class="field">
+    <label>حجم الصفحة</label>
+    <select id="size">
+     <option value="a4">A4</option>
+     <option value="letter">Letter</option>
+     <option value="original">الحجم الأصلي</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <label>اتجاه الصفحة</label>
+    <select id="direction">
+     <option value="portrait">عمودي</option>
+     <option value="landscape">أفقي</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <label>جودة الصور</label>
+    <select id="quality">
+     <option value="0.95">ممتازة</option>
+     <option value="0.8" selected>عالية</option>
+     <option value="0.6">متوسطة</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <label>اسم الملف</label>
+    <input id="filename" value="PDF-SHOP">
+   </div>
+
+  </div>
+
+  <label class="check">
+   <input type="checkbox" id="gray">
+   تحويل الصور إلى أبيض وأسود
+  </label>
+
+  <button class="convert" id="convert" disabled>
+   ⚡ تحويل الصور إلى PDF
+  </button>
+
+  <div id="status"></div>
+
+  <div id="result">
+   <strong>✓ تم إنشاء ملف PDF بنجاح</strong><br>
+   <button class="result-btn" id="download">⬇ تحميل الملف</button>
+   <button class="result-btn" id="share">مشاركة</button>
+  </div>
+
+  <div class="privacy">
+   🔒 صورك يتم تحويلها داخل جهازك ولا نرفعها إلى سيرفر خارجي.
+  </div>
+
+ </section>
+</main>
+
+<footer>
+ <div>PDF SHOP © 2026</div>
+
+ <div class="ticker">
+  <div class="ticker-text">✦ المطور: يحيى محي ✦</div>
+ </div>
+</footer>
+
+<script>
+const input=document.getElementById('fileInput');
+const box=document.getElementById('images');
+const count=document.getElementById('count');
+const convert=document.getElementById('convert');
+const status=document.getElementById('status');
+const result=document.getElementById('result');
+
+let photos=[];
+let output=null;
+
+input.addEventListener('change',e=>{
+ const files=Array.from(e.target.files||[]);
+ let added=0;
+
+ files.forEach(file=>{
+  if(!file.type.startsWith('image/'))return;
+
+  photos.push({
+   file,
+   url:URL.createObjectURL(file),
+   rotation:0
+  });
+
+  added++;
+ });
+
+ input.value='';
+ render();
+ status.textContent=added?'تم اختيار '+added+' صورة':'لم يتم اختيار صور.';
+});
+
+function render(){
+ box.innerHTML='';
+ count.textContent=photos.length+' صورة';
+ convert.disabled=photos.length===0;
+ result.style.display='none';
+ output=null;
+
+ if(!photos.length){
+  box.innerHTML='<div class="empty">صورك هتظهر هنا بعد الاختيار</div>';
+  return;
+ }
+
+ photos.forEach((p,i)=>{
+  const card=document.createElement('div');
+  card.className='photo';
+
+  const img=document.createElement('img');
+  img.src=p.url;
+  img.style.transform='rotate('+p.rotation+'deg)';
+
+  const info=document.createElement('div');
+  info.className='photo-info';
+
+  const name=document.createElement('div');
+  name.className='photo-name';
+  name.textContent=p.file.name;
+
+  const actions=document.createElement('div');
+  actions.className='actions';
+
+  function btn(label,fn,cls){
+   const b=document.createElement('button');
+   b.textContent=label;
+   if(cls)b.className=cls;
+   b.onclick=fn;
+   return b;
+  }
+
+  actions.append(
+   btn('↑',()=>move(i,-1)),
+   btn('↓',()=>move(i,1)),
+   btn('↻',()=>{
+    p.rotation=(p.rotation+90)%360;
+    render();
+   }),
+   btn('✕',()=>{
+    URL.revokeObjectURL(p.url);
+    photos.splice(i,1);
+    render();
+   },'del')
+  );
+
+  info.append(name,actions);
+  card.append(img,info);
+  box.append(card);
+ });
+}
+
+function move(i,d){
+ const n=i+d;
+ if(n<0||n>=photos.length)return;
+ [photos[i],photos[n]]=[photos[n],photos[i]];
+ render();
+}
+
+function readImage(url){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();
+  img.onload=()=>resolve(img);
+  img.onerror=()=>reject(new Error('تعذر فتح الصورة'));
+  img.src=url;
+ });
+}
+
+async function prepare(p){
+ const img=await readImage(p.url);
+
+ const rotated=p.rotation%180!==0;
+ const w=rotated?img.naturalHeight:img.naturalWidth;
+ const h=rotated?img.naturalWidth:img.naturalHeight;
+
+ const canvas=document.createElement('canvas');
+ canvas.width=w;
+ canvas.height=h;
+
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#fff';
+ ctx.fillRect(0,0,w,h);
+
+ ctx.translate(w/2,h/2);
+ ctx.rotate(p.rotation*Math.PI/180);
+ ctx.drawImage(img,-img.naturalWidth/2,-img.naturalHeight/2);
+
+ if(document.getElementById('gray').checked){
+  const pixels=ctx.getImageData(0,0,w,h);
+
+  for(let i=0;i<pixels.data.length;i+=4){
+   const v=.299*pixels.data[i]+.587*pixels.data[i+1]+.114*pixels.data[i+2];
+   pixels.data[i]=v;
+   pixels.data[i+1]=v;
+   pixels.data[i+2]=v;
+  }
+
+  ctx.putImageData(pixels,0,0);
+ }
+
+ const blob=await new Promise((resolve,reject)=>{
+  canvas.toBlob(
+   b=>b?resolve(b):reject(new Error('تعذر تجهيز الصورة')),
+   'image/jpeg',
+   Number(document.getElementById('quality').value)
+  );
+ });
+
+ return await blob.arrayBuffer();
+}
+
+convert.onclick=async()=>{
+ if(!photos.length)return;
+
+ if(!window.PDFLib){
+  status.textContent='تأكد من الإنترنت وأعد فتح الصفحة.';
+  return;
+ }
+
+ convert.disabled=true;
+ result.style.display='none';
+ output=null;
+
+ try{
+  const pdf=await PDFLib.PDFDocument.create();
+  const size=document.getElementById('size').value;
+  const direction=document.getElementById('direction').value;
+
+  for(let i=0;i<photos.length;i++){
+   status.textContent='جاري تحويل الصورة '+(i+1)+' من '+photos.length;
+
+   const data=await prepare(photos[i]);
+   const img=await pdf.embedJpg(data);
+
+   let w,h;
+
+   if(size==='a4'){
+    w=595.28;
+    h=841.89;
+   }
+   else if(size==='letter'){
+    w=612;
+    h=792;
+   }
+   else{
+    w=img.width;
+    h=img.height;
+   }
+
+   if(size!=='original'&&direction==='landscape'){
+    [w,h]=[h,w];
+   }
+
+   const page=pdf.addPage([w,h]);
+
+   const scale=Math.min(w/img.width,h/img.height);
+   const dw=img.width*scale;
+   const dh=img.height*scale;
+
+   page.drawImage(img,{
+    x:(w-dw)/2,
+    y:(h-dh)/2,
+    width:dw,
+    height:dh
+   });
+  }
+
+  output=new Blob([await pdf.save()],{
+   type:'application/pdf'
+  });
+
+  result.style.display='block';
+  status.textContent='اكتمل التحويل بنجاح ✓';
+
+ }catch(e){
+  console.error(e);
+  status.textContent='حدث خطأ: '+e.message;
+ }finally{
+  convert.disabled=photos.length===0;
+ }
+};
+
+document.getElementById('download').onclick=()=>{
+ if(!output)return;
+
+ const name=document.getElementById('filename').value.trim()||'PDF-SHOP';
+ const url=URL.createObjectURL(output);
+
+ const a=document.createElement('a');
+ a.href=url;
+ a.download=name+'.pdf';
+
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+};
+
+document.getElementById('share').onclick=async()=>{
+ if(!output)return;
+
+ const file=new File(
+  [output],
+  'PDF-SHOP.pdf',
+  {type:'application/pdf'}
+ );
+
+ try{
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({
+    files:[file],
+    title:'PDF SHOP'
+   });
+  }else{
+   document.getElementById('download').click();
+  }
+ }catch(e){
+  if(e.name!=='AbortError'){
+   document.getElementById('download').click();
+  }
+ }
+};
+
+render();
+</script>
+
+</body>
+</html>
+
